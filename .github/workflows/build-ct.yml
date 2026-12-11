@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      # ImmortalWrt 标准构建依赖 + PE 固件所需的 clang/lld/llvm。
+      # ImmortalWrt 标准构建依赖。
       - name: 安装编译依赖
         run: |
           sudo apt-get update
@@ -50,8 +50,33 @@ jobs:
             python3 python3-pip python3-setuptools python3-dev \
             rsync unzip wget curl git subversion \
             libelf-dev libbz2-dev ecj fastjar java-propose-classpath \
-            clang lld llvm llvm-dev libclang-dev \
             device-tree-compiler swig time xxd zip
+
+      # PE 固件用 `clang -march=mips1` 生成 Taroko MIPS-I 裸机镜像。
+      # Ubuntu 22.04 自带的 clang-14 不支持 MIPS-I codegen，会报
+      # "Code generation for MIPS-I is not implemented"。安装 LLVM 18，
+      # 提供 clang-18 / ld.lld-18 / llvm-objcopy-18 / llvm-objdump-18，
+      # firmware/Makefile 会按 clang-18 > clang-19 > clang-17 > clang 的
+      # 顺序优先择用。
+      - name: 安装 LLVM 18（PE 固件需要 clang>=15 支持 MIPS-I）
+        run: |
+          wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
+          chmod +x /tmp/llvm.sh
+          sudo /tmp/llvm.sh 18
+          # firmware/Makefile 按带版本后缀的名字探测这些工具；apt.llvm.org
+          # 把它们放在 /usr/lib/llvm-18/bin 且不一定在 PATH 中提供后缀别名，
+          # 因此在 /usr/local/bin 补建带后缀的符号链接以确保命中。
+          sudo mkdir -p /usr/local/bin
+          for t in clang ld.lld llvm-objcopy llvm-objdump; do
+            if [ -x "/usr/lib/llvm-18/bin/$t" ] && ! command -v "$t-18" >/dev/null 2>&1; then
+              sudo ln -sf "/usr/lib/llvm-18/bin/$t" "/usr/local/bin/$t-18"
+            fi
+          done
+          # 四个工具必须可用，缺失则提前失败。
+          clang-18 --version
+          ld.lld-18 --version
+          llvm-objcopy-18 --version
+          llvm-objdump-18 --version
 
       # rtl9617c-pon-control 的 OMCI 组件需要 Rust（aarch64 musl）。
       - name: 安装 Rust 工具链

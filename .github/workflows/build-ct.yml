@@ -1,0 +1,120 @@
+name: Build PT1570-H10-CT Firmware
+
+# 推送到 master 或打 v* 标签自动编译；也可在 Actions 页面手动触发。
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ct-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: rtl9617c / youhua_pt1570_h10_ct_2p5g
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+
+    steps:
+      # GitHub 默认磁盘只有约 14GB，OpenWrt 全量编译需要 30GB+。
+      - name: 释放磁盘空间
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: false
+
+      - name: 检出源码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # ImmortalWrt 标准构建依赖 + PE 固件所需的 clang/lld/llvm。
+      - name: 安装编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gawk gcc-multilib g++-multilib flex bison \
+            libncurses5-dev libncursesw5-dev zlib1g-dev libssl-dev \
+            python3 python3-pip python3-setuptools python3-dev \
+            rsync unzip wget curl git subversion \
+            libelf-dev libbz2-dev ecj fastjar java-propose-classpath \
+            clang lld llvm llvm-dev libclang-dev \
+            device-tree-compiler swig time xxd zip
+
+      # rtl9617c-pon-control 的 OMCI 组件需要 Rust（aarch64 musl）。
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+
+      - name: 更新并安装 feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      # 只编译 CT 单机型：
+      #  - DEVICE_PACKAGES 已自动带上 fxs / wifi / pon / pe / omcproxy
+      #  - 下面按设备实际安装的包集追加 LuCI、主题与中文语言包
+      - name: 生成针对 CT 的 .config
+        run: |
+          rm -f .config
+          cat >> .config <<'EOF'
+          CONFIG_TARGET_rtl9617c=y
+          CONFIG_TARGET_rtl9617c_generic=y
+          CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y
+          CONFIG_PACKAGE_luci=y
+          CONFIG_PACKAGE_luci-app-firewall=y
+          CONFIG_PACKAGE_luci-app-package-manager=y
+          CONFIG_PACKAGE_luci-app-rtl9617c-pon=y
+          CONFIG_PACKAGE_luci-app-rtl9617c-pe=y
+          CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2=y
+          CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
+          CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y
+          CONFIG_PACKAGE_luci-theme-argon=y
+          CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-pon-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-pe-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-qos-v2-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-fxs-zh-cn=y
+          EOF
+          make defconfig
+
+      - name: 缓存下载的源码包
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: dl-${{ hashFiles('target/linux/rtl9617c/Makefile', 'feeds.conf.default') }}
+          restore-keys: |
+            dl-
+
+      - name: 预下载源码
+        run: make -j"$(nproc)" download || true
+
+      # 并行编译；失败时用单线程详细模式重试一遍，方便定位真正的首个错误。
+      - name: 编译固件
+        run: make -j"$(nproc)" || make -j1 V=s
+
+      - name: 上传固件产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt1570-h10-ct-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            bin/targets/rtl9617c/generic/*.itb
+            bin/targets/rtl9617c/generic/*.bin
+            bin/targets/rtl9617c/generic/*.manifest
+            bin/targets/rtl9617c/generic/sha256sums

@@ -93,7 +93,8 @@ return baseclass.extend({
 		var fields = [
 			_('Hostname'), boardinfo.hostname,
 			_('Model'), boardinfo.model + cpubench.cpubench,
-			_('Architecture'), cpuinfo.cpuinfo || boardinfo.system,
+			_('Architecture'), (cpuinfo.cpuinfo || boardinfo.system) +
+				(cpufreq > 0 ? ' (%.0f MHz)'.format(cpufreq / 1000) : ''),
 			_('Target Platform'), (L.isObject(boardinfo.release) ? boardinfo.release.target : ''),
 			_('Firmware Version'), (L.isObject(boardinfo.release) ? boardinfo.release.description + ' / ' : '') + (luciversion || ''),
 			_('Kernel Version'), boardinfo.kernel,
@@ -109,11 +110,6 @@ return baseclass.extend({
 		if (tempinfo.tempinfo) {
 			fields.splice(6, 0, _('Temperature'));
 			fields.splice(7, 0, tempinfo.tempinfo);
-		}
-
-		if (cpufreq > 0) {
-			fields.push(_('CPU Frequency'));
-			fields.push('%.0f MHz'.format(cpufreq / 1000));
 		}
 
 		var table = E('table', { 'class': 'table' });

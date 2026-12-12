@@ -40,6 +40,9 @@ for hwmon in /sys/class/hwmon/hwmon*; do
 		case "$temp" in ''|*[!0-9-]*) continue ;; esac
 		label=$(cat "${input%_input}_label" 2>/dev/null)
 		[ -n "$label" ] || label="${name:-hwmon}"
+		case "$label" in
+			rtl9617c_bosa|rtl9617c-bosa) label=PON ;;
+		esac
 		append "$label" "$temp"
 	done
 done

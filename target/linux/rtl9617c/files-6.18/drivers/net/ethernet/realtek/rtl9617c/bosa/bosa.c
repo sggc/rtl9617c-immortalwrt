@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <linux/hwmon.h>
 #include <linux/i2c.h>
 #include <linux/iopoll.h>
 #include <linux/module.h>
@@ -532,6 +533,49 @@ static ssize_t diagnostics_show(struct device *dev, struct device_attribute *att
 }
 DEVICE_ATTR_RO(diagnostics);
 
+/*
+ * Publish the optical module case temperature through hwmon so that generic
+ * consumers (LuCI's /sbin/tempinfo, lm-sensors, collectd) can pick it up
+ * without knowing about the vendor debugfs node.
+ *
+ * SFF-8472 A2h byte 96..97: signed 16-bit, 1/256 degrees Celsius per LSB.
+ */
+static int rtl_bosa_hwmon_read(struct device *dev, enum hwmon_sensor_types type,
+			       u32 attr, int channel, long *val)
+{
+	struct rtl_bosa *bosa = dev_get_drvdata(dev);
+	u8 data[2];
+	int ret;
+
+	if (type != hwmon_temp || attr != hwmon_temp_input)
+		return -EOPNOTSUPP;
+
+	mutex_lock(&bosa->lock);
+	ret = rtl_bosa_read(bosa, 0x60, &data[0]);
+	if (!ret)
+		ret = rtl_bosa_read(bosa, 0x61, &data[1]);
+	mutex_unlock(&bosa->lock);
+	if (ret)
+		return ret;
+
+	*val = (s16)get_unaligned_be16(data) * 1000 / 256;
+	return 0;
+}
+
+static const struct hwmon_ops rtl_bosa_hwmon_ops = {
+	.read = rtl_bosa_hwmon_read,
+};
+
+static const struct hwmon_channel_info *rtl_bosa_hwmon_info[] = {
+	HWMON_CHANNEL_INFO(temp, HWMON_T_INPUT),
+	NULL
+};
+
+static const struct hwmon_chip_info rtl_bosa_chip_info = {
+	.ops = &rtl_bosa_hwmon_ops,
+	.info = rtl_bosa_hwmon_info,
+};
+
 static struct attribute *rtl_bosa_attrs[] = {
 	&dev_attr_configure.attr,
 	&dev_attr_diagnostics.attr,
@@ -542,6 +586,7 @@ ATTRIBUTE_GROUPS(rtl_bosa);
 static int rtl_bosa_probe(struct i2c_client *client)
 {
 	struct rtl_bosa *bosa;
+	struct device *hwmon;
 
 	bosa = devm_kzalloc(&client->dev, sizeof(*bosa), GFP_KERNEL);
 	if (!bosa)
@@ -549,6 +594,13 @@ static int rtl_bosa_probe(struct i2c_client *client)
 	bosa->client = client;
 	mutex_init(&bosa->lock);
 	i2c_set_clientdata(client, bosa);
+
+	hwmon = devm_hwmon_device_register_with_info(&client->dev,
+						    "rtl9617c_bosa", bosa,
+						    &rtl_bosa_chip_info, NULL);
+	if (IS_ERR(hwmon))
+		return PTR_ERR(hwmon);
+
 	return 0;
 }
 

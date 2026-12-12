@@ -124,6 +124,15 @@
 		};
 	};
 
+	/*
+	 * The CT board only populates the reset key (bank0 GPIO8, externally
+	 * pulled up, reads high when idle). The stock CU/CT shared DTB also
+	 * declares a WPS key on bank3 GPIO7 and a Wi-Fi key on bank3 GPIO3, but
+	 * neither button is fitted on this PCB: those pins have no pull-up and
+	 * read low permanently. Keeping them here would make
+	 * gpio-button-hotplug arm edge interrupts on floating pins, so a noise
+	 * edge could fire /etc/rc.button/rfkill (Wi-Fi off) or start WPS PBC.
+	 */
 	gpio-keys {
 		compatible = "gpio-keys";
 
@@ -131,19 +140,6 @@
 			label = "reset";
 			linux,code = <KEY_RESTART>;
 			gpios = <&gpio_bank0 8 GPIO_ACTIVE_LOW>;
-			debounce-interval = <100>;
-		};
-		/* CT uses the GPIO7 key as WPS PBC; stock DTB keycode is KEY_WPS_BUTTON. */
-		wps {
-			label = "wps";
-			linux,code = <KEY_WPS_BUTTON>;
-			gpios = <&gpio_bank3 7 GPIO_ACTIVE_LOW>;
-			debounce-interval = <100>;
-		};
-		wifi {
-			label = "wifi";
-			linux,code = <KEY_RFKILL>;
-			gpios = <&gpio_bank3 3 GPIO_ACTIVE_LOW>;
 			debounce-interval = <100>;
 		};
 	};

@@ -107,6 +107,7 @@ jobs:
           CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2=y
           CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
           CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y
+          CONFIG_PACKAGE_rtl9617c-fxs-h248=y
           CONFIG_PACKAGE_luci-theme-argon=y
           CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y

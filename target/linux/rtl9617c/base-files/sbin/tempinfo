@@ -1,35 +1,44 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Temperature provider for LuCI: luci.getTempInfo() runs /sbin/tempinfo and
-# shows whatever it prints on the status overview page. Without this file the
-# RPC returns nothing, so the "Temperature" row never appears.
+# Extra temperature sources for LuCI: luci.getTempInfo() runs /sbin/tempinfo and
+# shows whatever it prints on the status overview page.
 #
-# Covers every thermal zone plus every hwmon sensor, so a Wi-Fi PHY that
-# exposes a hwmon device (or an extra SoC sensor) shows up automatically.
+# autocore ships its own /sbin/tempinfo which reports the SoC sensor, and its
+# /sbin/cpuinfo already puts "(freq, cpu_temp)" into the Architecture row. This
+# file replaces that script only to add sensors autocore knows nothing about -
+# here the PON optical module, exposed as a hwmon device by the BOSA driver.
+#
+# To stay duplicate-free, thermal zones are skipped whenever autocore is
+# present; only hwmon sensors are reported in that case.
 
 fmt() {
 	awk -v t="$1" 'BEGIN { printf "%.1f°C", t / 1000 }'
 }
 
 append() {
-	out="${out:+$out / }$1 $(fmt "$2")"
+	out="${out:+$out, }$1: $(fmt "$2")"
 }
 
 out=""
 
-for zone in /sys/class/thermal/thermal_zone*; do
-	[ -r "$zone/temp" ] || continue
-	read -r temp < "$zone/temp" 2>/dev/null || continue
-	case "$temp" in ''|*[!0-9-]*) continue ;; esac
-	read -r type < "$zone/type" 2>/dev/null
-	case "$type" in
-		cpu-thermal|cpu_thermal|soc-thermal|soc_thermal) label=CPU ;;
-		'') label=thermal ;;
-		*) label="$type" ;;
-	esac
-	append "$label" "$temp"
-done
+skip_thermal=
+[ -x /sbin/cpuinfo ] && skip_thermal=1
+
+if [ -z "$skip_thermal" ]; then
+	for zone in /sys/class/thermal/thermal_zone*; do
+		[ -r "$zone/temp" ] || continue
+		read -r temp < "$zone/temp" 2>/dev/null || continue
+		case "$temp" in ''|*[!0-9-]*) continue ;; esac
+		read -r type < "$zone/type" 2>/dev/null
+		case "$type" in
+			cpu-thermal|cpu_thermal|soc-thermal|soc_thermal) label=CPU ;;
+			'') label=thermal ;;
+			*) label="$type" ;;
+		esac
+		append "$label" "$temp"
+	done
+fi
 
 for hwmon in /sys/class/hwmon/hwmon*; do
 	[ -d "$hwmon" ] || continue

@@ -140,6 +140,10 @@ jobs:
           CONFIG_PACKAGE_wireguard-tools=y
           CONFIG_PACKAGE_luci-proto-wireguard=y
           CONFIG_PACKAGE_luci-theme-argon=y
+          # autocore 提供 /sbin/cpuinfo 与 /sbin/tempinfo：架构行显示
+          # "ARMv8 ... x 4 (1000MHz, 57.0°C)"，温度行显示 CPU 温度。
+          # 这是 ImmortalWrt 的标准做法，无需覆盖任何上游 LuCI 视图。
+          CONFIG_PACKAGE_autocore=y
           CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y

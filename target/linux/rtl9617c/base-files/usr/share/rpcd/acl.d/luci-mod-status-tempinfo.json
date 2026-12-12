@@ -1,7 +1,10 @@
 {
 	"luci-mod-status-tempinfo": {
-		"description": "Grant read access to the system temperature report",
+		"description": "Grant read access to the system temperature report and the CPU frequency attribute",
 		"read": {
+			"file": {
+				"/sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq": [ "read" ]
+			},
 			"ubus": {
 				"luci": [ "getTempInfo" ]
 			}

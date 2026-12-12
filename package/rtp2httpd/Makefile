@@ -2,57 +2,62 @@
 #
 # rtp2httpd: multicast RTP/RTSP to unicast HTTP stream converter.
 #
-# Kept in-tree on purpose: the packages feed still ships 3.16.0, while
-# upstream has already released 3.17.2. The build removes the feed copy so
-# this one is the only provider (see .github/workflows/build-ct.yml).
+# Based on upstream openwrt-support/Makefile.versioned, pinned to 3.17.2.
+# Kept in-tree because the packages feed still ships 3.16.0; the build removes
+# the feed copy so this one is the only provider (see build-ct.yml).
 
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rtp2httpd
-PKG_VERSION:=3.17.2
+
+RELEASE_VERSION:=3.17.2
+
+PKG_VERSION:=$(RELEASE_VERSION)
 PKG_RELEASE:=1
-
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/stackia/rtp2httpd/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=ce866091321a0d69dff7e8f7dda5d68be94e901659ed7d2ff4896029c8200ee6
-
-PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
+PKG_MAINTAINER:=Stackie Jia <jsq2627@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
+
+PKG_FIXUP:=cmake
+
+export RELEASE_VERSION
+
+PKG_SOURCE:=rtp2httpd-v$(RELEASE_VERSION).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/stackia/rtp2httpd/tar.gz/v$(RELEASE_VERSION)?
+PKG_HASH:=ce866091321a0d69dff7e8f7dda5d68be94e901659ed7d2ff4896029c8200ee6
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 define Package/rtp2httpd
-  SECTION:=net
-  CATEGORY:=Network
-  TITLE:=Multicast RTP/RTSP to Unicast HTTP stream converter
-  URL:=https://rtp2httpd.com/en/
+	SECTION:=net
+	CATEGORY:=Network
+	TITLE:=Multicast RTP/RTSP to Unicast HTTP stream converter, optimized for China IPTV
+	URL:=https://github.com/stackia/rtp2httpd
 endef
 
 define Package/rtp2httpd/description
-  rtp2httpd converts RTP/UDP/RTSP media into http stream.
-  It acts as a tiny HTTP server. When client connect,
-  pre-configured multicast RTP service is choosen by URL.
-  Program then join pre-configured multicast address and translate
-  incoming RTP data to HTTP stream.
+	rtp2httpd converts RTP/UDP/RTSP media into http stream.
+	It acts as a tiny HTTP server. When client connect,
+	pre-configured multicast RTP service is choosen by URL.
+	Program then join pre-configured multicast address and translate
+	incoming RTP data to HTTP stream.
 endef
+
+CMAKE_OPTIONS += \
+	-DENABLE_AGGRESSIVE_OPT=ON
 
 define Package/rtp2httpd/conffiles
 /etc/config/rtp2httpd
+/etc/rtp2httpd.conf
 endef
 
-CMAKE_OPTIONS += -DENABLE_AGGRESSIVE_OPT=ON
-
-export RELEASE_VERSION=$(PKG_VERSION)
-
 define Package/rtp2httpd/install
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/rtp2httpd $(1)/usr/bin/
-	$(INSTALL_DIR) $(1)/etc/config
-	$(INSTALL_CONF) $(CURDIR)/files/rtp2httpd.config $(1)/etc/config/rtp2httpd
-	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) $(CURDIR)/files/rtp2httpd.init $(1)/etc/init.d/rtp2httpd
+	$(INSTALL_DIR) $(1)/etc/init.d $(1)/etc/config $(1)/usr/bin
+	$(INSTALL_CONF) ./files/rtp2httpd.conf $(1)/etc/config/rtp2httpd
+	$(INSTALL_CONF) $(PKG_BUILD_DIR)/rtp2httpd.conf $(1)/etc
+	$(INSTALL_BIN) ./files/rtp2httpd.init $(1)/etc/init.d/rtp2httpd
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/rtp2httpd $(1)/usr/bin
 endef
 
 $(eval $(call BuildPackage,rtp2httpd))

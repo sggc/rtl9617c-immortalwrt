@@ -44,6 +44,6 @@ for hwmon in /sys/class/hwmon/hwmon*; do
 	done
 done
 
-[ -n "$out" ] && echo "$out"
+[ -n "$out" ] && printf '%s' "$out"
 
 exit 0

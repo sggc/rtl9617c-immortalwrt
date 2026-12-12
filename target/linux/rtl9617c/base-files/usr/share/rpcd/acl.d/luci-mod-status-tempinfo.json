@@ -1,0 +1,10 @@
+{
+	"luci-mod-status-tempinfo": {
+		"description": "Grant read access to the system temperature report",
+		"read": {
+			"ubus": {
+				"luci": [ "getTempInfo" ]
+			}
+		}
+	}
+}

@@ -91,6 +91,9 @@ jobs:
           # packages feed 自带 rtp2httpd 3.16.0，删掉让位给仓库内自带的
           # package/rtp2httpd（3.17.2，与上游最新 release 同步）。
           rm -rf package/feeds/packages/rtp2httpd
+          # luci feed 里的 luci-app-rtp2httpd 比上游 3.17.2 自带的那份旧，
+          # 同样删掉，改由 package/luci-app-rtp2httpd 提供。
+          rm -rf package/feeds/luci/luci-app-rtp2httpd
 
       # 只编译 CT 单机型：
       #  - DEVICE_PACKAGES 已自动带上 fxs / wifi / pon / pe / omcproxy

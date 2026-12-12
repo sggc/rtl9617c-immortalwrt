@@ -1,0 +1,49 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Temperature provider for LuCI: luci.getTempInfo() runs /sbin/tempinfo and
+# shows whatever it prints on the status overview page. Without this file the
+# RPC returns nothing, so the "Temperature" row never appears.
+#
+# Covers every thermal zone plus every hwmon sensor, so a Wi-Fi PHY that
+# exposes a hwmon device (or an extra SoC sensor) shows up automatically.
+
+fmt() {
+	awk -v t="$1" 'BEGIN { printf "%.1f°C", t / 1000 }'
+}
+
+append() {
+	out="${out:+$out / }$1 $(fmt "$2")"
+}
+
+out=""
+
+for zone in /sys/class/thermal/thermal_zone*; do
+	[ -r "$zone/temp" ] || continue
+	read -r temp < "$zone/temp" 2>/dev/null || continue
+	case "$temp" in ''|*[!0-9-]*) continue ;; esac
+	read -r type < "$zone/type" 2>/dev/null
+	case "$type" in
+		cpu-thermal|cpu_thermal|soc-thermal|soc_thermal) label=CPU ;;
+		'') label=thermal ;;
+		*) label="$type" ;;
+	esac
+	append "$label" "$temp"
+done
+
+for hwmon in /sys/class/hwmon/hwmon*; do
+	[ -d "$hwmon" ] || continue
+	read -r name < "$hwmon/name" 2>/dev/null
+	for input in "$hwmon"/temp*_input; do
+		[ -r "$input" ] || continue
+		read -r temp < "$input" 2>/dev/null || continue
+		case "$temp" in ''|*[!0-9-]*) continue ;; esac
+		label=$(cat "${input%_input}_label" 2>/dev/null)
+		[ -n "$label" ] || label="${name:-hwmon}"
+		append "$label" "$temp"
+	done
+done
+
+[ -n "$out" ] && echo "$out"
+
+exit 0

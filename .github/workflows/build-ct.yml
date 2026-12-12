@@ -88,6 +88,9 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          # packages feed 自带 rtp2httpd 3.16.0，删掉让位给仓库内自带的
+          # package/rtp2httpd（3.17.2，与上游最新 release 同步）。
+          rm -rf package/feeds/packages/rtp2httpd
 
       # 只编译 CT 单机型：
       #  - DEVICE_PACKAGES 已自动带上 fxs / wifi / pon / pe / omcproxy
@@ -108,6 +111,11 @@ jobs:
           CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
           CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y
           CONFIG_PACKAGE_rtl9617c-fxs-h248=y
+          CONFIG_PACKAGE_ttyd=y
+          CONFIG_PACKAGE_luci-app-ttyd=y
+          CONFIG_PACKAGE_luci-app-filemanager=y
+          CONFIG_PACKAGE_rtp2httpd=y
+          CONFIG_PACKAGE_luci-app-rtp2httpd=y
           CONFIG_PACKAGE_luci-theme-argon=y
           CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
@@ -116,6 +124,9 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-rtl9617c-pe-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-rtl9617c-qos-v2-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-rtl9617c-fxs-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-filemanager-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
           EOF
           make defconfig
 

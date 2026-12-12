@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Default LuCI to Simplified Chinese on first boot and after sysupgrade,
+# but never override a language the user has already picked.
+#
+# luci-base ships "option lang 'auto'" (follow the browser), which is why a
+# freshly flashed image came up in English even with the zh-cn language packs
+# installed.
+
+case "$(uci -q get luci.main.lang)" in
+	''|auto)
+		uci -q set luci.main.lang='zh_cn'
+		uci -q commit luci
+		;;
+esac
+
+exit 0

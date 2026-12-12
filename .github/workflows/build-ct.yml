@@ -123,6 +123,19 @@ jobs:
           CONFIG_PACKAGE_luci-app-filemanager=y
           CONFIG_PACKAGE_rtp2httpd=y
           CONFIG_PACKAGE_luci-app-rtp2httpd=y
+          # DDNS：ddns-go 支持阿里云/腾讯云/Cloudflare 等国内常用服务商
+          CONFIG_PACKAGE_ddns-go=y
+          CONFIG_PACKAGE_luci-app-ddns-go=y
+          # OpenVPN 服务端：openssl 变体走 ARM 加密指令，kmod-tun 提供 tun 设备
+          CONFIG_PACKAGE_openvpn-openssl=y
+          CONFIG_PACKAGE_kmod-tun=y
+          CONFIG_PACKAGE_openvpn-easy-rsa=y
+          CONFIG_PACKAGE_luci-app-openvpn=y
+          CONFIG_PACKAGE_luci-compat=y
+          # WireGuard：内核态转发，作为 OpenVPN 的高吞吐备选
+          CONFIG_PACKAGE_kmod-wireguard=y
+          CONFIG_PACKAGE_wireguard-tools=y
+          CONFIG_PACKAGE_luci-proto-wireguard=y
           CONFIG_PACKAGE_luci-theme-argon=y
           CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
@@ -134,6 +147,8 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-filemanager-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-ddns-go-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-openvpn-zh-cn=y
           EOF
           make defconfig
 
@@ -146,6 +161,9 @@ jobs:
           for p in luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn \
                    ttyd luci-app-ttyd luci-app-filemanager \
                    rtp2httpd luci-app-rtp2httpd \
+                   ddns-go luci-app-ddns-go \
+                   openvpn-openssl kmod-tun openvpn-easy-rsa luci-app-openvpn \
+                   kmod-wireguard wireguard-tools luci-proto-wireguard \
                    rtl9617c-fxs-h248 luci-app-rtl9617c-fxs; do
             grep -q "^CONFIG_PACKAGE_${p}=y$" .config || missing="$missing $p"
           done

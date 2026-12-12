@@ -94,6 +94,9 @@ jobs:
           # luci feed 里的 luci-app-rtp2httpd 比上游 3.17.2 自带的那份旧，
           # 同样删掉，改由 package/luci-app-rtp2httpd 提供。
           rm -rf package/feeds/luci/luci-app-rtp2httpd
+          # luci feed 的 luci-proto-wireguard 没有任何翻译，用仓库内自带
+          # zh_Hans 的那份（package/luci-proto-wireguard）替代。
+          rm -rf package/feeds/luci/luci-proto-wireguard
 
       # 只编译 CT 单机型：
       #  - DEVICE_PACKAGES 已自动带上 fxs / wifi / pon / pe / omcproxy
@@ -149,6 +152,7 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-ddns-go-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-openvpn-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-wireguard-zh-cn=y
           EOF
           make defconfig
 
@@ -164,6 +168,7 @@ jobs:
                    ddns-go luci-app-ddns-go \
                    openvpn-openssl kmod-tun openvpn-easy-rsa luci-app-openvpn \
                    kmod-wireguard wireguard-tools luci-proto-wireguard \
+                   luci-i18n-wireguard-zh-cn luci-i18n-openvpn-zh-cn \
                    rtl9617c-fxs-h248 luci-app-rtl9617c-fxs; do
             grep -q "^CONFIG_PACKAGE_${p}=y$" .config || missing="$missing $p"
           done

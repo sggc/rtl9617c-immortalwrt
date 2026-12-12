@@ -1,0 +1,371 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+"Project-Id-Version: luci-proto-wireguard\n"
+
+msgid "Invalid Base64 key string"
+msgstr "Base64 密钥字符串无效"
+
+msgid "Generate new key pair"
+msgstr "生成新的密钥对"
+
+msgid "WireGuard VPN"
+msgstr "WireGuard VPN"
+
+msgid "Private Key"
+msgstr "私钥"
+
+msgid "Required. Base64-encoded private key for this interface."
+msgstr "必填。本接口的 Base64 编码私钥。"
+
+msgid "Public Key"
+msgstr "公钥"
+
+msgid "Base64-encoded public key of this interface for sharing."
+msgstr "本接口的 Base64 编码公钥，用于分享给对端。"
+
+msgid "Error getting PublicKey"
+msgstr "获取公钥失败"
+
+msgid "Listen Port"
+msgstr "监听端口"
+
+msgid "Optional. UDP port used for outgoing and incoming packets."
+msgstr "可选。收发数据包使用的 UDP 端口。"
+
+msgid "random"
+msgstr "随机"
+
+msgid "IP Addresses"
+msgstr "IP 地址"
+
+msgid "Recommended. IP addresses of the WireGuard interface."
+msgstr "推荐填写。WireGuard 接口的 IP 地址。"
+
+msgid "No Host Routes"
+msgstr "不添加主机路由"
+
+msgid "Optional. Do not create host routes to peers."
+msgstr "可选。不为对端创建主机路由。"
+
+msgid "Underlying interface"
+msgstr "底层接口"
+
+msgid "Optional. Create the host routes to peers via this interface. If empty, the interface with the most specific route to the peer endpoint is used, usually the WAN. It must have a route for the address family of the peer endpoints."
+msgstr "可选。通过此接口创建到对端的主机路由。留空时，将使用到对端地址路由最精确的接口（通常是 WAN）。该接口必须具有对端地址所属协议族的路由。"
+
+msgid "Import configuration"
+msgstr "导入配置"
+
+msgid "Imports settings from an existing WireGuard configuration file"
+msgstr "从已有的 WireGuard 配置文件导入设置"
+
+msgid "Load configuration…"
+msgstr "载入配置…"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Optional. Maximum Transmission Unit of tunnel interface."
+msgstr "可选。隧道接口的最大传输单元。"
+
+msgid "Firewall Mark"
+msgstr "防火墙标记"
+
+msgid "Optional. 32-bit mark for packets during firewall processing. Enter value in hex, starting with <code>0x</code>."
+msgstr "可选。防火墙处理时给数据包打上的 32 位标记。请以十六进制填写，以 <code>0x</code> 开头。"
+
+msgid "Invalid hexadecimal value"
+msgstr "十六进制值无效"
+
+msgid "IPv6 routed prefix"
+msgstr "IPv6 路由前缀"
+
+msgid "This is the prefix routed to you by your provider for use by clients"
+msgstr "这是运营商分配给你、可供客户端使用的前缀"
+
+msgid "Peers"
+msgstr "对端"
+
+msgid "Further information about WireGuard interfaces and peers at %s."
+msgstr "关于 WireGuard 接口与对端的更多信息请见 %s。"
+
+msgid "Add peer"
+msgstr "添加对端"
+
+msgid "Edit peer"
+msgstr "编辑对端"
+
+msgid "Address setting is invalid"
+msgstr "地址设置无效"
+
+msgid "DNS setting is invalid"
+msgstr "DNS 设置无效"
+
+msgid "PrivateKey setting is missing or invalid"
+msgstr "私钥缺失或无效"
+
+msgid "ListenPort setting is invalid"
+msgstr "监听端口设置无效"
+
+msgid "PublicKey setting is invalid"
+msgstr "公钥设置无效"
+
+msgid "PresharedKey setting is invalid"
+msgstr "预共享密钥设置无效"
+
+msgid "AllowedIPs setting is invalid"
+msgstr "允许的 IP 设置无效"
+
+msgid "Endpoint setting is invalid"
+msgstr "对端地址设置无效"
+
+msgid "PersistentKeepAlive setting is invalid"
+msgstr "持久保活设置无效"
+
+msgid "Cannot parse configuration: %s"
+msgstr "无法解析配置：%s"
+
+msgid "Overwrite the current settings with the imported configuration?"
+msgstr "是否用导入的配置覆盖当前设置？"
+
+msgid "Imported peer configuration"
+msgstr "导入的对端配置"
+
+msgid "Drag or paste a valid <em>*.conf</em> file below to configure the local WireGuard interface."
+msgstr "将有效的 <em>*.conf</em> 文件拖入或粘贴到下方，以配置本机 WireGuard 接口。"
+
+msgid "Paste or drag a WireGuard configuration (commonly <em>wg0.conf</em>) from another system below to create a matching peer entry allowing that system to connect to the local WireGuard interface."
+msgstr "将另一台设备上的 WireGuard 配置（通常为 <em>wg0.conf</em>）粘贴或拖入下方，以创建对应的对端条目，允许该设备连接本机 WireGuard 接口。"
+
+msgid "To configure fully the local WireGuard interface from an existing (e.g. provider supplied) configuration file, use the <strong><a class=\"full-import\" href=\"#\">configuration import</a></strong> instead."
+msgstr "若要用已有的配置文件（例如服务商提供的）完整配置本机 WireGuard 接口，请改用<strong><a class=\"full-import\" href=\"#\">配置导入</a></strong>。"
+
+msgid "Paste or drag supplied WireGuard configuration file…"
+msgstr "粘贴或拖入提供的 WireGuard 配置文件…"
+
+msgid "Paste or drag WireGuard peer configuration (wg0.conf) file…"
+msgstr "粘贴或拖入 WireGuard 对端配置（wg0.conf）文件…"
+
+msgid "Import as peer"
+msgstr "作为对端导入"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Import settings"
+msgstr "导入设置"
+
+msgid "Import configuration as peer…"
+msgstr "作为对端导入配置…"
+
+msgid "No peers defined yet."
+msgstr "尚未定义对端。"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Enable / Disable peer. Restart wireguard interface to apply changes."
+msgstr "启用/禁用该对端。需重启 WireGuard 接口后生效。"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Optional. Description of peer."
+msgstr "可选。该对端的描述。"
+
+msgid "Untitled peer"
+msgstr "未命名对端"
+
+msgid "WireGuard peer is disabled"
+msgstr "WireGuard 对端已禁用"
+
+msgid "Public key is missing"
+msgstr "缺少公钥"
+
+msgid "Key missing"
+msgstr "缺少密钥"
+
+msgid "Public key: %h"
+msgstr "公钥：%h"
+
+msgid "Private key present"
+msgstr "已设置私钥"
+
+msgid "Private"
+msgstr "私钥"
+
+msgid "Preshared key in use"
+msgstr "已启用预共享密钥"
+
+msgid "PSK"
+msgstr "PSK"
+
+msgid "Required. Public key of the WireGuard peer."
+msgstr "必填。WireGuard 对端的公钥。"
+
+msgid "Optional. Private key of the WireGuard peer. The key is not required for establishing a connection but allows generating a peer configuration or QR code if available. It can be removed after the configuration has been exported."
+msgstr "可选。WireGuard 对端的私钥。建立连接并不需要该密钥，但填入后可生成对端配置或二维码。配置导出后可以删除。"
+
+msgid "Preshared Key"
+msgstr "预共享密钥"
+
+msgid "Optional. Base64-encoded preshared key. Adds in an additional layer of symmetric-key cryptography for post-quantum resistance."
+msgstr "可选。Base64 编码的预共享密钥。可额外增加一层对称加密，提高抗量子计算能力。"
+
+msgid "Generate preshared key"
+msgstr "生成预共享密钥"
+
+msgid "Allowed IPs"
+msgstr "允许的 IP"
+
+msgid "+ %d more"
+msgstr "+ 另有 %d 项"
+
+msgid "Route Allowed IPs"
+msgstr "为允许的 IP 添加路由"
+
+msgid "Optional. Create routes for Allowed IPs for this peer."
+msgstr "可选。为该对端允许的 IP 创建路由。"
+
+msgid "Endpoint Host"
+msgstr "对端主机"
+
+msgid "Optional. Host of peer. Names are resolved prior to bringing up the interface."
+msgstr "可选。对端主机名。域名会在接口启动前解析。"
+
+msgid "Endpoint Port"
+msgstr "对端端口"
+
+msgid "Optional. Port of peer."
+msgstr "可选。对端的端口。"
+
+msgid "Persistent Keep Alive"
+msgstr "持久保活"
+
+msgid "Optional. Seconds between keep alive messages. Default is 0 (disabled). Recommended value if this device is behind a NAT is 25."
+msgstr "可选。保活报文间隔秒数，默认 0（禁用）。若本设备位于 NAT 之后，建议设为 25。"
+
+msgid "Configuration Export"
+msgstr "配置导出"
+
+msgid "Generates a configuration suitable for import on a WireGuard peer"
+msgstr "生成可导入其他 WireGuard 对端的配置"
+
+msgid "The generated configuration can be imported into a WireGuard client application to set up a connection towards this device."
+msgstr "生成的配置可导入 WireGuard 客户端，用于建立到本设备的连接。"
+
+msgid "Connection endpoint"
+msgstr "连接地址"
+
+msgid "The public hostname or IP address of this system the peer should connect to. This usually is a static public IP address, a static hostname or a DDNS domain."
+msgstr "对端应连接的本机公网域名或 IP 地址。通常是固定公网 IP、静态域名或 DDNS 域名。"
+
+msgid "IP addresses that are allowed inside the tunnel. The peer will accept tunnelled packets with source IP addresses matching this list and route back packets with matching destination IP."
+msgstr "允许通过隧道的 IP 地址。对端会接受源地址匹配此列表的隧道报文，并回送目的地址匹配的报文。"
+
+msgid "DNS Servers"
+msgstr "DNS 服务器"
+
+msgid "DNS servers for the remote clients using this tunnel to your openwrt device. Some wireguard clients require this to be set."
+msgstr "通过本隧道接入本机的远程客户端所使用的 DNS 服务器。部分 WireGuard 客户端要求设置此项。"
+
+msgid "Addresses"
+msgstr "地址"
+
+msgid "IP addresses for the peer to use inside the tunnel. Some clients require this setting."
+msgstr "对端在隧道内使用的 IP 地址。部分客户端要求设置此项。"
+
+msgid "Generating QR code…"
+msgstr "正在生成二维码…"
+
+msgid "Download peer configuration file"
+msgstr "下载对端配置文件"
+
+msgid "Generate configuration"
+msgstr "生成配置"
+
+msgid "Back to peer configuration"
+msgstr "返回对端配置"
+
+msgid "No fixed interface listening port defined, peers might not be able to initiate connections to this WireGuard instance!"
+msgstr "未设置固定的接口监听端口，对端可能无法主动连接此 WireGuard 实例！"
+
+msgid "Generate configuration…"
+msgstr "生成配置…"
+
+msgid "Never"
+msgstr "从未"
+
+msgid "%ds ago"
+msgstr "%d 秒前"
+
+msgid "%dm ago"
+msgstr "%d 分钟前"
+
+msgid "%dh ago"
+msgstr "%d 小时前"
+
+msgid "over a day ago"
+msgstr "超过一天前"
+
+msgid "Instance Details"
+msgstr "实例详情"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "none"
+msgstr "无"
+
+msgid "Dismiss"
+msgstr "关闭"
+
+msgid "Peer Details"
+msgstr "对端详情"
+
+msgid "Endpoint"
+msgstr "对端地址"
+
+msgid "Received Data"
+msgstr "接收数据"
+
+msgid "Transmitted Data"
+msgstr "发送数据"
+
+msgid "Latest Handshake"
+msgstr "最近握手"
+
+msgid "Keep-Alive"
+msgstr "保活"
+
+msgid "every %ds"
+msgstr "每 %d 秒"
+
+msgid "Peer"
+msgstr "对端"
+
+msgid "Data Received"
+msgstr "已接收数据"
+
+msgid "Data Transmitted"
+msgstr "已发送数据"
+
+msgid "No peers connected"
+msgstr "没有已连接的对端"
+
+msgid "WireGuard Status"
+msgstr "WireGuard 状态"
+
+msgid "Instance \"%h\""
+msgstr "实例 \"%h\""
+
+msgid "Port %d"
+msgstr "端口 %d"
+
+msgid "No WireGuard interfaces configured."
+msgstr "尚未配置 WireGuard 接口。"
+
+msgid "Loading data…"
+msgstr "正在加载数据…"

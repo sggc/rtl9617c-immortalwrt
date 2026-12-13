@@ -10,7 +10,7 @@ on:
       - "**.md"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-ct-${{ github.ref }}
@@ -207,3 +207,39 @@ jobs:
             bin/targets/rtl9617c/generic/*.bin
             bin/targets/rtl9617c/generic/*.manifest
             bin/targets/rtl9617c/generic/sha256sums
+
+      - name: 生成发布版本号
+        id: stamp
+        run: |
+          echo "ts=$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "date=$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M %Z')" >> "$GITHUB_OUTPUT"
+          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
+
+      # 每个构建的 tag 带时间戳与短 SHA，不会与已有 tag 冲突。
+      # 只在 push 到 master 或手动触发时发布；tag 触发的构建不再另建 release。
+      - name: 发布到 GitHub Release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ct-${{ steps.stamp.outputs.ts }}-${{ steps.stamp.outputs.sha }}
+          name: PT1570-H10-CT ${{ steps.stamp.outputs.date }} (${{ steps.stamp.outputs.sha }})
+          body: |
+            PT1570-H10-CT 自动构建
+
+            - 提交：${{ github.sha }}
+            - 分支：${{ github.ref_name }}
+            - 构建时间：${{ steps.stamp.outputs.date }}
+            - 最近提交：${{ steps.stamp.outputs.subject }}
+
+            固件文件：
+            - `*-squashfs-sysupgrade.itb`：正常升级用
+            - `*-initramfs-recovery.itb`：仅用于内存临时启动，不要写入 UBI
+            - `*.manifest` / `sha256sums`：包清单与校验值
+          files: |
+            bin/targets/rtl9617c/generic/*.itb
+            bin/targets/rtl9617c/generic/*.manifest
+            bin/targets/rtl9617c/generic/sha256sums
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false

@@ -6,11 +6,10 @@
 #
 # autocore ships its own /sbin/tempinfo which reports the SoC sensor, and its
 # /sbin/cpuinfo already puts "(freq, cpu_temp)" into the Architecture row. This
-# file replaces that script only to add sensors autocore knows nothing about -
-# here the PON optical module, exposed as a hwmon device by the BOSA driver.
-#
-# To stay duplicate-free, thermal zones are skipped whenever autocore is
-# present; only hwmon sensors are reported in that case.
+# file replaces that script to keep the SoC sensor in the Temperature row as
+# well (otherwise the row only carries the PON reading) and to add sensors
+# autocore knows nothing about - here the PON optical module, exposed as a
+# hwmon device by the BOSA driver.
 
 fmt() {
 	awk -v t="$1" 'BEGIN { printf "%.1f°C", t / 1000 }'
@@ -22,23 +21,18 @@ append() {
 
 out=""
 
-skip_thermal=
-[ -x /sbin/cpuinfo ] && skip_thermal=1
-
-if [ -z "$skip_thermal" ]; then
-	for zone in /sys/class/thermal/thermal_zone*; do
-		[ -r "$zone/temp" ] || continue
-		read -r temp < "$zone/temp" 2>/dev/null || continue
-		case "$temp" in ''|*[!0-9-]*) continue ;; esac
-		read -r type < "$zone/type" 2>/dev/null
-		case "$type" in
-			cpu-thermal|cpu_thermal|soc-thermal|soc_thermal) label=CPU ;;
-			'') label=thermal ;;
-			*) label="$type" ;;
-		esac
-		append "$label" "$temp"
-	done
-fi
+for zone in /sys/class/thermal/thermal_zone*; do
+	[ -r "$zone/temp" ] || continue
+	read -r temp < "$zone/temp" 2>/dev/null || continue
+	case "$temp" in ''|*[!0-9-]*) continue ;; esac
+	read -r type < "$zone/type" 2>/dev/null
+	case "$type" in
+		cpu-thermal|cpu_thermal|soc-thermal|soc_thermal) label=CPU ;;
+		'') label=thermal ;;
+		*) label="$type" ;;
+	esac
+	append "$label" "$temp"
+done
 
 for hwmon in /sys/class/hwmon/hwmon*; do
 	[ -d "$hwmon" ] || continue

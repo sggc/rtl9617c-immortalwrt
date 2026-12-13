@@ -562,7 +562,15 @@ static int rtl_bosa_hwmon_read(struct device *dev, enum hwmon_sensor_types type,
 	return 0;
 }
 
+static umode_t rtl_bosa_hwmon_is_visible(const void *data,
+					 enum hwmon_sensor_types type,
+					 u32 attr, int channel)
+{
+	return 0444;
+}
+
 static const struct hwmon_ops rtl_bosa_hwmon_ops = {
+	.is_visible = rtl_bosa_hwmon_is_visible,
 	.read = rtl_bosa_hwmon_read,
 };
 

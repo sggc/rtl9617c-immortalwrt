@@ -104,6 +104,12 @@ int rtl8221b_hisgmii_match_phy_device(struct phy_device *phydev,
 	 * just fine -- and this driver then never binds, which leaves the
 	 * SerDes unconfigured and the 2.5G jack dead.  Read the id directly
 	 * in that case, the same way rtlgen_is_c45_match() already does.
+	 *
+	 * TYFCA1 no longer depends on this (its root cause was the mdio reset
+	 * timing, now covered by reset-post-delay-us = 200 ms), but boards
+	 * whose PHY is not reset from Linux -- e.g. PT1570-H10, where the
+	 * bootloader hands over an already running PHY -- still cannot rely
+	 * on "devices in package" being populated.  Keep it as a fallback.
 	 */
 	if (id == 0xffffffff && phydev->is_c45 && phydev->mdio.bus->read_c45) {
 		int hi = phy_read_mmd(phydev, MDIO_MMD_PMAPMD, MDIO_PKGID1);

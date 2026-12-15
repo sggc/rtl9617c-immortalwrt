@@ -121,6 +121,10 @@ jobs:
           CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
           CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y
           CONFIG_PACKAGE_rtl9617c-fxs-h248=y
+          # IPTV v2：Opt60/121 鉴权 + MSD/FCC 快速换台 + rtp2httpd/udpxy
+          # + PE 零 CPU M2U；v1 已被 v2 取代，不再启用。msd_lite/udpxy/
+          # omcproxy 由依赖自动拉入，rtp2httpd 用仓库内携带的 3.17 版本。
+          CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2=y
           CONFIG_PACKAGE_ttyd=y
           CONFIG_PACKAGE_luci-app-ttyd=y
           CONFIG_PACKAGE_luci-app-filemanager=y
@@ -157,6 +161,7 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-ddns-go-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-openvpn-zh-cn=y
           CONFIG_PACKAGE_luci-i18n-wireguard-zh-cn=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-iptv-v2-zh-cn=y
           EOF
           make defconfig
 
@@ -173,7 +178,9 @@ jobs:
                    openvpn-openssl kmod-tun openvpn-easy-rsa luci-app-openvpn \
                    kmod-wireguard wireguard-tools luci-proto-wireguard \
                    luci-i18n-wireguard-zh-cn luci-i18n-openvpn-zh-cn \
-                   rtl9617c-fxs-h248 luci-app-rtl9617c-fxs; do
+                   rtl9617c-fxs-h248 luci-app-rtl9617c-fxs \
+                   luci-app-rtl9617c-iptv-v2 \
+                   luci-i18n-rtl9617c-iptv-v2-zh-cn; do
             grep -q "^CONFIG_PACKAGE_${p}=y$" .config || missing="$missing $p"
           done
           if [ -n "$missing" ]; then

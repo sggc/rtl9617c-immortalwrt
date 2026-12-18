@@ -11,7 +11,7 @@ new file mode 100644
 index 0000000..906173d
 --- /dev/null
 +++ b/drivers/net/wireless/realtek/rtw89/rtw8192xb_table_ap.c
-@@ -0,0 +1,18388 @@
+@@ -0,0 +1,18439 @@
 +// SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
 +#include "phy.h"
 +#include "reg.h"
@@ -1436,6 +1436,16 @@ index 0000000..906173d
 +	{0x000000F0, 0x00010050},
 +	{0x000000F4, 0x00000040},
 +	{0x000000F8, 0x20230417},
++	{0x000081AC, 0x3FC20400},
++	{0x000081B0, 0x3F914100},
++	{0x000082AC, 0x3FC20400},
++	{0x000082B0, 0x3F914100},
++	{0x000081F0, 0x0000F078},
++	{0x000082F0, 0x0000F078},
++	{0x00008158, 0x00001554},
++	{0x00008170, 0x00000540},
++	{0x00008258, 0x00001554},
++	{0x00008270, 0x00000540},
 +};
 +
 +static const struct rtw89_phy_table rtw89_8192xb_ap_rfe50_bb_table = {
@@ -2063,6 +2073,7 @@ index 0000000..906173d
 +	{0x00000005, 0x00000001},
 +	{0x00010005, 0x00000001},
 +	{0x000000FE, 0x00000025},
++	{0x000000FD, 0x00015027},
 +};
 +
 +static const struct rtw89_phy_table rtw89_8192xb_ap_rfe50_radioa_table = {
@@ -2480,6 +2491,7 @@ index 0000000..906173d
 +	{0x00000005, 0x00000001},
 +	{0x00010005, 0x00000001},
 +	{0x000000FE, 0x00000025},
++	{0x000000FD, 0x00015027},
 +};
 +
 +static const struct rtw89_phy_table rtw89_8192xb_ap_rfe50_radiob_table = {
@@ -18368,6 +18380,44 @@ index 0000000..906173d
 +	.delta_swingidx_2g_cck_a_p = rtw89_8192xb_ap_rfe54_trk_2g_cck_a_p,
 +};
 +
++static const struct rtw89_txpwr_byrate_cfg rtw89_8192xb_ap_rfe50_txpwr_byrate[] = {
++	{ 0, 0, 0, 0, 4, 0x58585858, },
++	{ 0, 0, 1, 0, 4, 0x58585858, },
++	{ 0, 0, 1, 4, 4, 0x54585858, },
++	{ 0, 0, 2, 0, 4, 0x5c5c5c5c, },
++	{ 0, 0, 2, 4, 4, 0x4c505458, },
++	{ 0, 0, 2, 8, 4, 0x40404448, },
++	{ 0, 0, 3, 0, 4, 0x58585858, },
++	{ 0, 1, 2, 0, 4, 0x5c5c5c5c, },
++	{ 0, 1, 2, 4, 4, 0x4c505458, },
++	{ 0, 1, 2, 8, 4, 0x40404448, },
++	{ 0, 1, 3, 0, 4, 0x58585858, },
++	{ 0, 0, 4, 1, 4, 0x00000000, },
++	{ 0, 0, 4, 0, 1, 0x00000000, },
++};
++
++static const struct rtw89_txpwr_table rtw89_8192xb_ap_rfe50_byr_table = {
++	.data = rtw89_8192xb_ap_rfe50_txpwr_byrate,
++	.size = ARRAY_SIZE(rtw89_8192xb_ap_rfe50_txpwr_byrate),
++	.load = rtw89_phy_load_txpwr_byrate,
++};
++
++static const struct rtw89_rfe_parms rtw89_8192xb_ap_rfe50_rfe_parms = {
++	.byr_tbl = &rtw89_8192xb_ap_rfe50_byr_table,
++	.rule_2ghz = {
++		.lmt = &rtw89_8192xb_txpwr_lmt_2g,
++		.lmt_ru = &rtw89_8192xb_txpwr_lmt_ru_2g,
++	},
++	.rule_5ghz = {
++		.lmt = &rtw89_8192xb_txpwr_lmt_5g,
++		.lmt_ru = &rtw89_8192xb_txpwr_lmt_ru_5g,
++	},
++	.tx_shape = {
++		.lmt = &rtw89_8192xb_tx_shape_lmt,
++		.lmt_ru = &rtw89_8192xb_tx_shape_lmt_ru,
++	},
++};
++
 +const struct rtw89_phy_rfe_table_set rtw89_8192xb_ap_rfe_tables[4] = {
 +	{
 +		.rfe_type	= 50,
@@ -18375,6 +18425,7 @@ index 0000000..906173d
 +		.bb_gain_table	= &rtw89_8192xb_ap_rfe50_bb_gain_table,
 +		.rf_table	= {&rtw89_8192xb_ap_rfe50_radioa_table,
 +				   &rtw89_8192xb_ap_rfe50_radiob_table},
++		.rfe_parms	= &rtw89_8192xb_ap_rfe50_rfe_parms,
 +	},
 +	{
 +		.rfe_type	= 51,

@@ -3297,7 +3297,7 @@ Index: backports-7.2/drivers/net/wireless/realtek/rtw89/rtw8192xb.h
 ===================================================================
 --- /dev/null
 +++ backports-7.2/drivers/net/wireless/realtek/rtw89/rtw8192xb.h
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,53 @@
 +// SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
 +
 +#ifndef __RTW89_8192XB_H__
@@ -3346,18 +3346,6 @@ Index: backports-7.2/drivers/net/wireless/realtek/rtw89/rtw8192xb.h
 +extern const struct rtw89_phy_tssi_dbw_table rtw89_8192xb_tssi_dbw_table;
 +extern const struct rtw89_txpwr_track_cfg rtw89_8192xb_trk_cfg;
 +extern const struct rtw89_rfe_parms rtw89_8192xb_dflt_parms;
-+extern const s8 rtw89_8192xb_txpwr_lmt_2g[RTW89_2G_BW_NUM][RTW89_NTX_NUM]
-+				 [RTW89_RS_LMT_NUM][RTW89_BF_NUM]
-+				 [RTW89_REGD_NUM][RTW89_2G_CH_NUM];
-+extern const s8 rtw89_8192xb_txpwr_lmt_5g[RTW89_5G_BW_NUM][RTW89_NTX_NUM]
-+				 [RTW89_RS_LMT_NUM][RTW89_BF_NUM]
-+				 [RTW89_REGD_NUM][RTW89_5G_CH_NUM];
-+extern const s8 rtw89_8192xb_txpwr_lmt_ru_2g[RTW89_RU_NUM][RTW89_NTX_NUM]
-+				 [RTW89_REGD_NUM][RTW89_2G_CH_NUM];
-+extern const s8 rtw89_8192xb_txpwr_lmt_ru_5g[RTW89_RU_NUM][RTW89_NTX_NUM]
-+				 [RTW89_REGD_NUM][RTW89_5G_CH_NUM];
-+extern const u8 rtw89_8192xb_tx_shape_lmt[RTW89_BAND_NUM][RTW89_RS_TX_SHAPE_NUM][RTW89_REGD_NUM];
-+extern const u8 rtw89_8192xb_tx_shape_lmt_ru[RTW89_BAND_NUM][RTW89_REGD_NUM];
 +
 +extern const struct rtw89_chip_info rtw8192xb_chip_info;
 +extern const struct rtw89_chip_variant rtw8192xb_ap_variant;

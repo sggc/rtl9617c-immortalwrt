@@ -87,18 +87,19 @@ jobs:
       - name: 恢复 ccache 缓存
         uses: actions/cache@v4
         with:
-          path: ~/.ccache
+          path: ${{ github.workspace }}/.ccache
           key: ccache-${{ github.sha }}
           restore-keys: |
             ccache-
 
       # ccache 缓存 C/C++ 编译产物，命中后跳过大部分重复编译；
       # 2GB 上限避免挤占 GitHub Actions 每仓库 10GB 的缓存配额。
+      # 注意 rules.mk 会强制把 CCACHE_DIR 设为 $(TOPDIR)/.ccache，
+      # 所以缓存路径必须是构建目录下的 .ccache，而不是 ~/.ccache。
       - name: 配置 ccache
         run: |
-          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=2G" >> "$GITHUB_ENV"
           ccache --version
-          ccache -M 2G
 
       - name: 更新并安装 feeds
         run: |

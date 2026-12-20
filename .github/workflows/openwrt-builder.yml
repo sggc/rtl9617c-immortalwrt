@@ -12,10 +12,9 @@
 name: RTL9617C ImmortalWrt Builder
 
 on:
-  push:
-    branches:
-      - '**'
-  repository_dispatch:
+  # 本仓库使用 build-ct.yml 构建 PT1570-H10-CT；上游这条流水线默认
+  # push 即触发，会把每次构建翻倍并发布冲突的 Release，故只保留手动触发。
+  # 合并上游时若它恢复 push 触发，必须再次改回。
   workflow_dispatch:
     inputs:
       soc:

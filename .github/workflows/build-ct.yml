@@ -218,6 +218,48 @@ jobs:
           grep -q "^CONFIG_CCACHE=y$" .config || { echo "::error::CONFIG_CCACHE 被 defconfig 丢弃"; exit 1; }
           echo "关键包校验通过"
 
+      # 工具链（tools + binutils + gcc + musl + kernel-headers）是最贵的一段，
+      # 但只要 gcc/binutils/libc 版本与 toolchain/ 内容不变，产物就完全相同。
+      # 指纹脚本与缓存路径必须成对保持稳定，否则缓存永远命不中。
+      - name: 计算工具链指纹
+        id: tc
+        run: bash .github/scripts/toolchain-fingerprint.sh .
+
+      # 命中则整段跳过；未命中时照常编译，job 结束时由 actions/cache 保存。
+      - name: 恢复工具链缓存
+        id: tc-restore
+        uses: actions/cache@v4
+        with:
+          path: |
+            staging_dir/host
+            staging_dir/toolchain-*
+            build_dir/host
+            build_dir/toolchain-*
+          key: toolchain-v1-${{ steps.tc.outputs.fingerprint }}
+          restore-keys: |
+            toolchain-v1-
+
+      # 恢复出的戳记时间早于刚 checkout 的源码，make 会判定全部过期而重编。
+      # 非戳记文件推到当下，戳记统一推到未来同一时刻，保证 make 认为它们最新。
+      - name: 修正缓存时间戳
+        if: steps.tc-restore.outputs.cache-hit != 'true'
+        run: |
+          [ -d staging_dir/host ] || exit 0
+          DIRS="staging_dir/host build_dir/host"
+          for d in staging_dir/toolchain-* build_dir/toolchain-*; do
+            [ -d "$d" ] && DIRS="$DIRS $d"
+          done
+          FUT=$(date -d 'now + 6 hours' '+%Y-%m-%d %H:%M:%S')
+          find $DIRS -type f ! -path '*/stamp/*' ! -name '.built*' ! -name '.configured*' \
+            ! -name '.prepared*' ! -name '.installed*' -exec touch -h {} + 2>/dev/null || true
+          find $DIRS \( -path '*/stamp/*' -o -name '.built*' -o -name '.configured*' \
+            -o -name '.prepared*' -o -name '.installed*' \) \
+            -exec touch -h -d "$FUT" {} + 2>/dev/null || true
+          for f in staging_dir/.prepared staging_dir/host/.prepared; do
+            [ -e "$f" ] && touch -h -d "$FUT" "$f"
+          done
+          echo "工具链戳记已推到 $FUT"
+
       - name: 缓存下载的源码包
         uses: actions/cache@v4
         with:

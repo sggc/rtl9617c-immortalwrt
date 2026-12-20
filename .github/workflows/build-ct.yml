@@ -143,6 +143,9 @@ jobs:
           CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
           CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y
           CONFIG_PACKAGE_rtl9617c-fxs-h248=y
+          # SIP/IMS 语音：独立的 fxs-sipd 守护进程，LuCI 的 SIP 标签页
+          # 由该包的 installed 状态决定显隐，不装则界面里看不到 SIP。
+          CONFIG_PACKAGE_rtl9617c-fxs-sip=y
           # IPTV v2：Opt60/121 鉴权 + MSD/FCC 快速换台 + rtp2httpd/udpxy
           # + PE 零 CPU M2U；v1 已被 v2 取代，不再启用。msd_lite/udpxy/
           # omcproxy 由依赖自动拉入，rtp2httpd 用仓库内携带的 3.17 版本。
@@ -206,6 +209,7 @@ jobs:
                    kmod-wireguard wireguard-tools luci-proto-wireguard \
                    luci-i18n-wireguard-zh-cn luci-i18n-openvpn-zh-cn \
                    rtl9617c-fxs-h248 luci-app-rtl9617c-fxs \
+                   rtl9617c-fxs-sip \
                    luci-app-rtl9617c-iptv-v2 \
                    luci-i18n-rtl9617c-iptv-v2-zh-cn; do
             grep -q "^CONFIG_PACKAGE_${p}=y$" .config || missing="$missing $p"

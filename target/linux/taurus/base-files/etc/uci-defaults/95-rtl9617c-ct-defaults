@@ -1,0 +1,41 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Migrate the old PT1570-H10-CT defaults on first boot / after sysupgrade
+# while keeping any user-customised values untouched.
+
+. /lib/functions.sh
+
+[ "$(board_name)" = "youhua,pt1570-h10-ct-2p5g" ] || exit 0
+
+case "$(uci -q get network.lan.ipaddr)" in
+192.168.1.1|192.168.1.1/24)
+	uci -q set network.lan.ipaddr='192.168.10.1/24'
+	uci -q commit network
+	;;
+esac
+
+migrate_wifi() {
+	local cfg="$1"
+	local ssid device band new_ssid
+
+	ssid="$(uci -q get wireless."$cfg".ssid)"
+	[ "$ssid" = "ImmortalWrt" ] || return 0
+
+	device="$(uci -q get wireless."$cfg".device)"
+	band="$(uci -q get wireless."$device".band)"
+	case "$band" in
+	2g) new_ssid='PT1570' ;;
+	5g) new_ssid='PT1570-5G' ;;
+	*) return 0 ;;
+	esac
+
+	uci -q set wireless."$cfg".ssid="$new_ssid"
+	wifi_changed=1
+}
+
+wifi_changed=0
+config_load wireless
+config_foreach migrate_wifi wifi-iface
+[ "$wifi_changed" = "1" ] && uci -q commit wireless
+
+exit 0

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Local defaults for PT1570-H10-CT: management address and Wi-Fi SSIDs.
+# Written into board.json so config_generate / mac80211.uc pick them up
+# when generating fresh network / wireless config.
+
+. /lib/functions/uci-defaults.sh
+
+board_config_update
+
+case "$(board_name)" in
+youhua,pt1570-h10-ct-2p5g)
+	ucidef_set_interface "lan" ipaddr "192.168.10.1"
+	ucidef_set_wireless 2g "PT1570"
+	ucidef_set_wireless 5g "PT1570-5G"
+	;;
+esac
+
+board_config_flush
+
+exit 0

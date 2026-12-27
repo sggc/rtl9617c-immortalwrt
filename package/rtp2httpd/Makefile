@@ -2,7 +2,7 @@
 #
 # rtp2httpd: multicast RTP/RTSP to unicast HTTP stream converter.
 #
-# Based on upstream openwrt-support/Makefile.versioned, pinned to 3.18.0.
+# Based on upstream openwrt-support/Makefile.versioned, pinned to 3.18.1.
 # Kept in-tree because the packages feed still ships 3.16.0; the build removes
 # the feed copy so this one is the only provider (see build-ct.yml).
 
@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rtp2httpd
 
-RELEASE_VERSION:=3.18.0
+RELEASE_VERSION:=3.18.1
 
 PKG_VERSION:=$(RELEASE_VERSION)
 PKG_RELEASE:=1
@@ -24,7 +24,7 @@ export RELEASE_VERSION
 
 PKG_SOURCE:=rtp2httpd-v$(RELEASE_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/stackia/rtp2httpd/tar.gz/v$(RELEASE_VERSION)?
-PKG_HASH:=5bd715a669649d4e9324593e56f7faa8c7c3b138f3a29c9fbc2312cd00628e7d
+PKG_HASH:=2902c9409dec7c547f2b4f6d384ad3f91fb8eef559306d63a21fd7e63f560d87
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
